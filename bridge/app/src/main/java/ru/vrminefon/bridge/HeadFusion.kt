@@ -22,8 +22,7 @@ class HeadFusion(
     @Volatile var qz = 0f; private set
     @Volatile var qw = 1f; private set
 
-    val quaternion: FloatArray
-        get() = floatArrayOf(qx, qy, qz, qw)
+    fun quaternion(): FloatArray = floatArrayOf(qx, qy, qz, qw)
 
     private var rawQx = 0f
     private var rawQy = 0f

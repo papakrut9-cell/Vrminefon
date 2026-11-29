@@ -57,7 +57,7 @@ jobs:
           if [ $STATUS -ne 0 ]; then
             echo "### Kotlin / Gradle Errors" >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
-            grep -E "^e: |FAILURE:|What went wrong:|> " /tmp/gradle.log | head -n 40 | tee -a "\$GITHUB_STEP_SUMMARY"
+            grep -E "^e: |FAILURE:|What went wrong:|> " /tmp/gradle.log | head -n 40 | tee -a "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
             exit $STATUS
           fi
