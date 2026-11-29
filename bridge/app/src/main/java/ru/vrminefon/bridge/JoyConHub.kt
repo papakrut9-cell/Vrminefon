@@ -14,8 +14,8 @@ import kotlin.math.sin
  * fusion as the head). The bridge sender reads from here each tick.
  */
 object JoyConHub {
-    class Hand {
-        val fusion = HeadFusion()
+    class Hand(isRight: Boolean = true) {
+        val fusion = HeadFusion(isRightController = isRight)
 
         @Volatile var stickX = 0f
         @Volatile var stickY = 0f
@@ -32,8 +32,8 @@ object JoyConHub {
         var lastDeviceId: Int = -1
     }
 
-    val left = Hand()
-    val right = Hand()
+    val left = Hand(isRight = false)
+    val right = Hand(isRight = true)
 
     @Volatile var ready = false
         private set

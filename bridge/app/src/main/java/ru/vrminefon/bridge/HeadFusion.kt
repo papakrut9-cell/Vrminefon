@@ -14,7 +14,8 @@ import kotlin.math.sqrt
 
 class HeadFusion(
     private val context: Context? = null,
-    private val useGameRotationVector: Boolean = false
+    private val useGameRotationVector: Boolean = false,
+    private val isRightController: Boolean = true
 ) : SensorEventListener {
 
     @Volatile var qx = 0f; private set
@@ -99,13 +100,19 @@ class HeadFusion(
                 lastGyroNs = event.timestamp
                 if (dt <= 0f || dt > 0.25f) return
 
-                val gx = event.values.get(0)
+                val sign = if (isRightController) 1f else -1f
+                // Joy-Con held vertically like a VR wand (L/R trigger forward, stick/buttons up)
+                val gx = -sign * event.values.get(0)
                 val gy = event.values.get(2)
-                val gz = -event.values.get(1)
+                val gz = sign * event.values.get(1)
 
                 integrateGyro(gx, gy, gz, dt)
                 if (hasAccel) {
-                    correctWithGravity(accel.get(0), accel.get(2), -accel.get(1))
+                    correctWithGravity(
+                        -sign * accel.get(0),
+                        accel.get(2),
+                        sign * accel.get(1)
+                    )
                 }
             }
         }
@@ -119,13 +126,13 @@ class HeadFusion(
     }
 
     private fun matrixToOpenXrQuat(m: FloatArray) {
-        val r00 = m.get(0); val r01 = m.get(1); val r02 = m.get(2)
-        val r10 = m.get(3); val r11 = m.get(4); val r12 = m.get(5)
-        val r20 = m.get(6); val r21 = m.get(7); val r22 = m.get(8)
-
-        val m00 = r00;  val m01 = r02;  val m02 = -r01
-        val m10 = r20;  val m11 = r22;  val m12 = -r21
-        val m20 = -r10; val m21 = -r12; val m22 = r11
+        // Remapped Android device axes when held upright in Cardboard:
+        // +X = Right, +Y = Up, -Z = Forward (looking out through back camera)
+        // Android World axes: Row 0 = East (+X), Row 1 = North (-Z), Row 2 = Up (+Y)
+        // So OpenXR rotation matrix simply permutes world rows: (Row 0, Row 2, -Row 1)!
+        val m00 = m.get(0);  val m01 = m.get(1);  val m02 = m.get(2)
+        val m10 = m.get(6);  val m11 = m.get(7);  val m12 = m.get(8)
+        val m20 = -m.get(3); val m21 = -m.get(4); val m22 = -m.get(5)
 
         val trace = m00 + m11 + m22
         var x: Float; var y: Float; var z: Float; var w: Float
