@@ -51,7 +51,16 @@ jobs:
         working-directory: bridge
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon --stacktrace assembleDebug
+          set +e
+          ./gradlew --no-daemon assembleDebug 2>&1 | tee /tmp/gradle.log
+          STATUS=$?
+          if [ $STATUS -ne 0 ]; then
+            echo "### Kotlin / Gradle Errors" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            grep -E "^e: |FAILURE:|What went wrong:|> " /tmp/gradle.log | head -n 40 | tee -a "\$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            exit $STATUS
+          fi
 
       - name: Name the artifact after the app
         run: |

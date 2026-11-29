@@ -22,6 +22,9 @@ class HeadFusion(
     @Volatile var qz = 0f; private set
     @Volatile var qw = 1f; private set
 
+    val quaternion: FloatArray
+        get() = floatArrayOf(qx, qy, qz, qw)
+
     private var rawQx = 0f
     private var rawQy = 0f
     private var rawQz = 0f
@@ -38,7 +41,7 @@ class HeadFusion(
     private var sensorManager: SensorManager? = null
 
     fun start(sm: SensorManager): Boolean {
-        stop()
+        stop(sm)
         sensorManager = sm
         lastGyroNs = 0L
         hasAccel = false
@@ -60,8 +63,8 @@ class HeadFusion(
         return ok
     }
 
-    fun stop() {
-        sensorManager?.unregisterListener(this)
+    fun stop(sm: SensorManager? = null) {
+        (sm ?: sensorManager)?.unregisterListener(this)
         sensorManager = null
         lastGyroNs = 0L
     }
@@ -170,7 +173,7 @@ class HeadFusion(
         if (norm < 7.0f || norm > 13.0f) return
         val ux = ax / norm; val uy = ay / norm; val uz = az / norm
         val vx = 2f * (rawQx * rawQy - rawQw * rawQz)
-        val vy = rawQw * rawQw - rawQx * rawQx + rawQy * rawQy - rawQz * rawQz
+        val vy = rawQw * qw - rawQx * rawQx + rawQy * rawQy - rawQz * rawQz
         val vz = 2f * (rawQy * rawQz + rawQw * rawQx)
 
         val ex = uy * vz - uz * vy
