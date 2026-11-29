@@ -74,13 +74,15 @@ object JoyConHub {
             name.contains("joy-con (l") -> left
             name.contains("joy-con (r") -> right
             name.contains("joy-con") -> left
-            name.contains("l") && device.sources and InputDevice.SOURCE_GAMEPAD != 0 -> left
-            name.contains("r") && device.sources and InputDevice.SOURCE_GAMEPAD != 0 -> right
+            (name.contains("(l)") || name.contains("joy-con l") || name.endsWith(" l")) && device.sources and InputDevice.SOURCE_GAMEPAD != 0 -> left
+            (name.contains("(r)") || name.contains("joy-con r") || name.endsWith(" r")) && device.sources and InputDevice.SOURCE_GAMEPAD != 0 -> right
             else -> return
         }
         handByDevice[device.id] = hand
         hand.alive = true
-        if (hand.sensorManager == null) {
+        if (hand.sensorManager == null || hand.lastDeviceId != device.id) {
+            hand.sensorManager?.let { hand.fusion.stop() }
+            hand.lastDeviceId = device.id
             hand.sensorManager = device.sensorManager
             val gyro = hand.sensorManager?.getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null
             val accel = hand.sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null

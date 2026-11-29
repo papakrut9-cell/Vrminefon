@@ -17,7 +17,7 @@ import kotlin.math.sin
  */
 class BridgeService : Service() {
     private lateinit var sensorManager: SensorManager
-    private val fusion = HeadFusion()
+    private val fusion = HeadFusion(this, useGameRotationVector = true)
     private val protocol = RemoteProtocol()
     private var sender: Thread? = null
     private var wakeLock: android.os.PowerManager.WakeLock? = null
