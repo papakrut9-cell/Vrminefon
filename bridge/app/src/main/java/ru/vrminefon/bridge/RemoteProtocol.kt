@@ -48,22 +48,24 @@ class RemoteProtocol {
     fun send(state: HeadState, left: ControllerState, right: ControllerState): Boolean {
         val stream = out ?: return false
         val b = BUFFER.get()
+        java.util.Arrays.fill(b.array(), 0.toByte())
         b.rewind()
         b.put(HEADER)
 
-        putHead(b, state)
+    putHead(b, state)
 
-        putController(b, PACK_LEFT, left)
-        putController(b, PACK_RIGHT, right)
+    putController(b, PACK_LEFT, left)
+    putController(b, PACK_RIGHT, right)
 
-        return try {
-            stream.write(b.array(), 0, b.position())
-            stream.flush()
-            true
-        } catch (e: Exception) {
-            false
-        }
+    return try {
+        stream.write(b.array(), 0, SIZE)
+        stream.flush()
+        true
+    } catch (e: Exception) {
+        false
     }
+}
+
 
     private fun putHead(b: java.nio.ByteBuffer, s: HeadState) {
         val (hx, hy, hz, hw) = sanitize(s.qx, s.qy, s.qz, s.qw)
