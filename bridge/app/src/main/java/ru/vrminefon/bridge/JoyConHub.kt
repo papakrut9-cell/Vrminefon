@@ -1,4 +1,4 @@
-package ru.vrminefon.bridge
+﻿package ru.vrminefon.bridge
 
 import android.hardware.Sensor
 import android.hardware.SensorManager
@@ -29,6 +29,7 @@ object JoyConHub {
         @Volatile var alive = false
 
         var sensorManager: SensorManager? = null
+        var lastDeviceId: Int = -1
     }
 
     val left = Hand()
